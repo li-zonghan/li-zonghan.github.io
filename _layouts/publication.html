@@ -1,0 +1,157 @@
+---
+layout: default
+---
+{%- assign paper = page -%}
+{%- if paper.pub_date and paper.pub_date != "" -%}
+  {%- assign paper_year = paper.pub_date -%}
+{%- else -%}
+  {%- assign paper_year = paper.date | date: "%Y" -%}
+{%- endif -%}
+{%- assign venue = paper.pub | strip -%}
+{%- assign venue_last = venue | slice: -1, 1 -%}
+{%- if venue_last == "," -%}
+  {%- assign venue_length = venue | size | minus: 1 -%}
+  {%- assign venue = venue | slice: 0, venue_length -%}
+{%- endif -%}
+{%- assign summary = paper.project_summary | default: paper.abstract -%}
+{%- assign paper_body = content | strip -%}
+
+<article class="page paper-page">
+  <nav class="page-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ '/research' | relative_url }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Research</a>
+    {% if paper.project_name %}<span aria-hidden="true">/</span><span aria-current="page">{{ paper.project_name }}</span>{% endif %}
+  </nav>
+
+  <header class="page-header">
+    <p class="entry-meta">
+      {% if paper.working_paper %}
+      <span class="eyebrow has-dot accent-amber">Working paper</span>
+      {% else %}
+      <span class="eyebrow has-dot accent-green">Published</span>
+      {% endif %}
+      <strong>{{ paper_year }}</strong>
+      {% if venue != "" %}<span>{% if paper.working_paper %}{{ venue }}{% else %}<i>{{ venue }}</i>{% endif %}</span>{% endif %}
+    </p>
+    <h1 class="page-title">{{ paper.title }}</h1>
+    <p class="page-authors">{% include widgets/author_list.html authors=paper.authors %}</p>
+    {% include widgets/paper_tags.html tags=paper.tags %}
+
+    <div class="page-actions">
+      {% for link in paper.links %}
+        {%- if link[1].url -%}{%- assign link_url = link[1].url -%}{%- else -%}{%- assign link_url = link[1] -%}{%- endif -%}
+        {%- assign link_name = link[0] | downcase -%}
+        {%- case link_name -%}
+          {%- when "paper", "preprint", "pdf" -%}{%- assign link_icon = "fa-file-lines" -%}
+          {%- when "dataset", "data" -%}{%- assign link_icon = "fa-database" -%}
+          {%- when "code", "github" -%}{%- assign link_icon = "fa-code" -%}
+          {%- when "news report", "news", "press" -%}{%- assign link_icon = "fa-newspaper" -%}
+          {%- when "slides" -%}{%- assign link_icon = "fa-person-chalkboard" -%}
+          {%- else -%}{%- assign link_icon = "fa-arrow-up-right-from-square" -%}
+        {%- endcase -%}
+        <a class="paper-btn{% if forloop.first %} is-primary{% endif %}" href="{{ link_url }}" target="_blank" rel="noopener"><i class="fa-solid {{ link_icon }}" aria-hidden="true"></i>{{ link[0] }}</a>
+      {% endfor %}
+      <a class="paper-btn" href="#cite"><i class="fa-solid fa-quote-left" aria-hidden="true"></i>Cite</a>
+    </div>
+  </header>
+
+  {% if paper.cover or summary or paper_body != "" %}
+  <section class="page-section" aria-labelledby="paper-overview-label">
+    <div class="section-label"><h2 id="paper-overview-label">Overview</h2></div>
+    <div class="section-body">
+      {% if paper.cover %}
+      <figure class="figure-frame">
+        <a href="{{ paper.cover | relative_url }}" target="_blank" rel="noopener" title="Open full-size figure">
+          <img src="{{ paper.cover | relative_url }}" alt="Figure for {{ paper.title | escape }}">
+        </a>
+      </figure>
+      {% endif %}
+      {% if summary %}<p class="lead-text">{{ summary }}</p>{% endif %}
+      {% if paper.abstract and paper.project_summary %}<p class="entry-text">{{ paper.abstract }}</p>{% endif %}
+      {% if paper_body != "" %}<div class="entry-text">{{ paper_body }}</div>{% endif %}
+      {% if paper.topics %}
+      <p class="entry-meta keyword-line"><span class="eyebrow">Keywords</span>{% for topic in paper.topics %}<span>{{ topic }}</span>{% endfor %}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="page-section" id="cite" aria-labelledby="paper-cite-label">
+    <div class="section-label">
+      <h2 id="paper-cite-label">Cite</h2>
+      <button class="small-button" type="button" data-copy-citation><i class="fa-regular fa-copy" aria-hidden="true"></i><span>Copy</span></button>
+    </div>
+    <div class="section-body surface-box" id="paper-citation">{% include widgets/apa_citation.html item=paper working_paper=paper.working_paper %}</div>
+  </section>
+
+  {%- comment -%} Related papers: up to three that share the most tags, newest first. {%- endcomment -%}
+  {%- assign candidates = site.publications | where_exp: "item", "item.hidden != true" | sort: "date" | reverse -%}
+  {%- assign related_count = 0 -%}
+  {%- assign related_urls = "|" -%}
+  {%- assign related_html = "" -%}
+  {%- for min_shared in (1..3) reversed -%}
+    {%- for other in candidates -%}
+      {%- if related_count >= 3 -%}{%- break -%}{%- endif -%}
+      {%- if other.url == paper.url -%}{%- continue -%}{%- endif -%}
+      {%- capture url_key -%}|{{ other.url }}|{%- endcapture -%}
+      {%- if related_urls contains url_key -%}{%- continue -%}{%- endif -%}
+      {%- assign shared = 0 -%}
+      {%- for tag in other.tags -%}{%- if paper.tags contains tag -%}{%- assign shared = shared | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      {%- if shared >= min_shared -%}
+        {%- assign related_urls = related_urls | append: other.url | append: "|" -%}
+        {%- assign related_count = related_count | plus: 1 -%}
+        {%- if other.pub_date and other.pub_date != "" -%}{%- assign other_year = other.pub_date -%}{%- else -%}{%- assign other_year = other.date | date: "%Y" -%}{%- endif -%}
+        {%- capture related_html -%}{{ related_html }}
+        <li>
+          <a class="tile" href="{{ other.url | relative_url }}">
+            {% if other.cover %}
+            <span class="tile-media"><img src="{{ other.cover | relative_url }}" alt="" loading="lazy"></span>
+            {% else %}
+            <span class="tile-media is-placeholder">{% include widgets/placeholder_art.html item=other %}</span>
+            {% endif %}
+            <span class="tile-body">
+              {% if other.working_paper %}<span class="eyebrow has-dot accent-amber">{{ other_year }} · Working paper</span>{% else %}<span class="eyebrow has-dot accent-green">{{ other_year }} · Published</span>{% endif %}
+              <span class="tile-title">{{ other.title }}</span>
+            </span>
+          </a>
+        </li>
+        {%- endcapture -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endfor -%}
+
+  {% if related_count > 0 %}
+  <section class="page-section" aria-labelledby="paper-related-label">
+    <div class="section-label">
+      <h2 id="paper-related-label">Related research</h2>
+      <p><a href="{{ '/research' | relative_url }}">All research<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+    </div>
+    <ul class="section-body tile-grid">{{ related_html }}</ul>
+  </section>
+  {% endif %}
+</article>
+
+<script>
+  (function () {
+    var button = document.querySelector('[data-copy-citation]');
+    var citation = document.getElementById('paper-citation');
+    if (!button || !citation || !navigator.clipboard) {
+      if (button) button.hidden = true;
+      return;
+    }
+    var label = button.querySelector('span');
+    var icon = button.querySelector('i');
+    button.addEventListener('click', function () {
+      var text = citation.innerText.replace(/\s+/g, ' ').trim();
+      navigator.clipboard.writeText(text).then(function () {
+        label.textContent = 'Copied';
+        icon.className = 'fa-solid fa-check';
+        button.classList.add('is-done');
+        setTimeout(function () {
+          label.textContent = 'Copy';
+          icon.className = 'fa-regular fa-copy';
+          button.classList.remove('is-done');
+        }, 1800);
+      });
+    });
+  }());
+</script>

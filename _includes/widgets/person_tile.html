@@ -1,0 +1,41 @@
+{%- assign member = include.member -%}
+{%- assign member_slug = member.slug | default: member.name | slugify -%}
+{%- assign member_short_bio = member.short_bio | default: member.bio -%}
+{%- assign member_short_bio_parts = member_short_bio | split: '<br>' -%}
+{%- if site.data.display.team.show_profile_page -%}
+  {%- capture member_url -%}{{ '/team/' | append: member_slug | append: '/' | relative_url }}{%- endcapture -%}
+{%- endif -%}
+<li class="person" id="member-{{ member_slug }}">
+  <div class="tile person-tile">
+    <span class="tile-media is-portrait{% unless member.photo and member.photo != "" %} is-placeholder{% endunless %}">
+      {% if member.photo and member.photo != "" %}
+      <img src="{{ member.photo | relative_url }}" alt="{{ member.name }}"{% if member.photo_position %} style="object-position: {{ member.photo_position }};"{% endif %} loading="lazy">
+      {% else %}
+      <span class="placeholder-art" role="img" aria-label="Portrait placeholder for {{ member.name }}"><span>{{ member.initials | default: member.name | slice: 0, 1 }}</span></span>
+      {% endif %}
+    </span>
+    <span class="tile-body">
+      <span class="tile-title">{% if member_url %}<a href="{{ member_url }}">{{ member.name }}</a>{% else %}{{ member.name }}{% endif %}</span>
+      {% if member_short_bio and member_short_bio != "" %}
+      <span class="tile-text">{{ member_short_bio_parts[0] }}</span>
+      {% if member_short_bio_parts.size > 1 %}<span class="person-detail">{{ member_short_bio_parts[1] | strip }}</span>{% endif %}
+      {% endif %}
+      {% if site.data.display.team.show_project and member.project and member.project != "" %}
+      <span class="person-detail">{{ member.project }}</span>
+      {% endif %}
+      {% assign member_keywords = member.personal_keywords | default: member.interests %}
+      {% if site.data.display.team.show_keywords and member_keywords and member_keywords.size > 0 %}
+      <span class="pill-list">{% for tag in member_keywords %}<span class="pill">{{ tag }}</span>{% endfor %}</span>
+      {% endif %}
+      {% assign member_linkedin = member.links.linkedin | default: member.links.Linkedin %}
+      {% if member.links.github != "" and member.links.github or member.links.scholar != "" and member.links.scholar or member_linkedin != "" and member_linkedin or member.links.website != "" and member.links.website %}
+      <span class="person-links">
+        {% if member.links.github and member.links.github != "" %}<a href="{{ member.links.github }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>{% endif %}
+        {% if member.links.scholar and member.links.scholar != "" %}<a href="{{ member.links.scholar }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a>{% endif %}
+        {% if member_linkedin and member_linkedin != "" %}<a href="{{ member_linkedin }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a>{% endif %}
+        {% if member.links.website and member.links.website != "" %}<a href="{{ member.links.website }}" target="_blank" rel="noopener" aria-label="{{ member.name }}'s website"><i class="fas fa-globe" aria-hidden="true"></i></a>{% endif %}
+      </span>
+      {% endif %}
+    </span>
+  </div>
+</li>

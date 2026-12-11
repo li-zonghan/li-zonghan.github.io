@@ -1,0 +1,52 @@
+---
+layout: site
+title: Teaching
+navbar_title: Teaching
+---
+
+{% assign teaching = site.data.teaching %}
+
+<header class="page-head">
+  <h1 class="page-title">Teaching<span aria-hidden="true">.</span></h1>
+</header>
+
+{% for institution in teaching.institutions %}
+{% assign courses = teaching.courses | where: "institution", institution.id %}
+{% if courses.size > 0 %}
+{% assign latest_year = courses.first.term | split: " " | last %}
+{% assign earliest_parts = courses.last.term | split: " " %}{% assign earliest_year = earliest_parts[1] %}
+{% assign section_id = "teaching-" | append: institution.id | slugify %}
+<section class="sec" id="{{ section_id }}" aria-labelledby="{{ section_id }}-label"{% if forloop.first %} style="margin-top: 0;"{% endif %}>
+  <div class="sec-head">
+    <h2 id="{{ section_id }}-label">{{ institution.name }}</h2>
+    <span class="sec-count">{% if earliest_year == latest_year %}{{ latest_year }}{% else %}{{ earliest_year }}–{{ latest_year }}{% endif %} · {{ courses.size }} {% if courses.size == 1 %}course{% else %}courses{% endif %}</span>
+  </div>
+
+  <ol class="course-grid">
+    {% for course in courses %}
+    <li class="card course">
+      {% if teaching.show_images and course.image %}
+      <span class="course-photo{% if course.image_fit == 'contain' %} is-contain{% endif %}"><img src="{{ course.image | relative_url }}" alt="" loading="lazy"></span>
+      {% else %}
+      <span class="course-photo">{% include widgets/placeholder_art.html label=course.code %}</span>
+      {% endif %}
+      <div class="course-body">
+        <p class="course-meta">
+          {% if course.code %}<strong>{{ course.code }}</strong>{% endif %}
+          <span>{{ course.term }}</span>
+        </p>
+        <h3 class="course-title">
+          {% if course.url %}<a href="{{ course.url }}" target="_blank" rel="noopener">{{ course.title }}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% else %}{{ course.title }}{% endif %}
+        </h3>
+        <ul class="pill-list" aria-label="Course details">
+          {% if course.role %}<li><span class="pill">{{ teaching.roles[course.role] | default: course.role }}{% if course.role_note %} ({{ course.role_note }}){% endif %}</span></li>{% endif %}
+          {% if course.level %}<li><span class="pill">{{ course.level }}</span></li>{% endif %}
+          {% if course.credits %}<li><span class="pill">{{ course.credits }}</span></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endfor %}

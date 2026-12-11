@@ -1,0 +1,21 @@
+# Types for entries in _news. Each entry sets `type:` to one of these keys.
+paper:
+  label: Publication
+  icon: fa-file-lines
+  accent: blue
+award:
+  label: Award
+  icon: fa-trophy
+  accent: amber
+talk:
+  label: Talk
+  icon: fa-microphone
+  accent: violet
+funding:
+  label: Funding
+  icon: fa-hand-holding-dollar
+  accent: green
+milestone:
+  label: Milestone
+  icon: fa-flag
+  accent: teal

@@ -1,0 +1,18 @@
+<header class="nav">
+    <div class="wrap nav-inner">
+        <a class="brand" href="{{ '/' | relative_url }}">{{ site.data.profile.primary_name }}<span aria-hidden="true">.</span></a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu">
+            <span></span><span></span>
+        </button>
+        <nav class="nav-menu" id="nav-menu" aria-label="Main">
+            <ul class="nav-links">
+                {% for item in site.data.navigation.pages %}{% unless item.show_in_nav == false %}
+                <li><a href="{{ item.url | relative_url }}"{% if item.name == page.navbar_title %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
+                {% endunless %}{% endfor %}
+            </ul>
+            <div class="nav-tools">
+                <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><i class="fas fa-moon" aria-hidden="true"></i></button>
+            </div>
+        </nav>
+    </div>
+</header>

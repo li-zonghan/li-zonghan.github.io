@@ -1,0 +1,81 @@
+---
+layout: site
+title: Team
+navbar_title: Team
+---
+
+{% assign team = site.data.team %}
+{% assign members = team.current_member | sort: "last_name" %}
+{% assign assistants = "" | split: "" %}
+{% assign collaborators = "" | split: "" %}
+{% for member in members %}
+  {% assign role_down = member.role | downcase %}
+  {% if role_down contains "assistant" or role_down == "ra" %}
+    {% assign assistants = assistants | push: member %}
+  {% elsif role_down contains "collaborator" %}
+    {% assign collaborators = collaborators | push: member %}
+  {% endif %}
+{% endfor %}
+
+<header class="page-head">
+  <h1 class="page-title">{{ team.group_name }}<span aria-hidden="true">.</span></h1>
+  {% if team.description %}<p class="page-lead">{{ team.description }}</p>{% endif %}
+</header>
+
+{% if assistants.size > 0 %}
+<section class="sec" id="research-assistants" aria-labelledby="research-assistants-label" style="margin-top: 0;">
+  <div class="sec-head">
+    <h2 id="research-assistants-label">Research assistants</h2>
+    <span class="sec-count">{{ assistants.size }} {% if assistants.size == 1 %}member{% else %}members{% endif %}</span>
+  </div>
+  <ul class="people-grid">
+    {% for member in assistants %}{% include site/person.html member=member %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if collaborators.size > 0 %}
+<section class="sec" id="community" aria-labelledby="community-label">
+  <div class="sec-head">
+    <h2 id="community-label">Community</h2>
+    <span class="sec-count">{{ collaborators.size }} {% if collaborators.size == 1 %}collaborator{% else %}collaborators{% endif %}</span>
+  </div>
+  <ul class="people-grid">
+    {% for member in collaborators %}{% include site/person.html member=member %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if team.alumni_member and team.alumni_member.size > 0 %}
+<section class="sec" id="alumni" aria-labelledby="alumni-label">
+  <div class="sec-head">
+    <h2 id="alumni-label">Alumni</h2>
+    <span class="sec-count">{{ team.alumni_member.size }} {% if team.alumni_member.size == 1 %}member{% else %}members{% endif %}</span>
+  </div>
+  <ul class="alumni-list card">
+    {% for alumni in team.alumni_member %}
+    <li>
+      <div>
+        <p class="alumni-name">{{ alumni.name }}</p>
+        {% if alumni.role and alumni.role != "" %}<p class="person-detail">{{ alumni.role }}{% if alumni.destination and alumni.destination != "" %} · {{ alumni.destination }}{% endif %}</p>{% endif %}
+      </div>
+      {% if alumni.year and alumni.year != "" %}<span class="sec-count">{{ alumni.year }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="sec join" id="join" aria-labelledby="join-label">
+  <div>
+    <p class="eyebrow">Open to RA students</p>
+    <h2 id="join-label">Join us</h2>
+    <p class="join-text">We are accepting motivated RA students. If you are interested, please reach out to Prof. Ji or Zonghan.</p>
+  </div>
+  <div class="join-side">
+    {% if team.join.topics %}
+    <ul class="pill-list" aria-label="Topics">{% for topic in team.join.topics %}<li><span class="pill">{{ topic }}</span></li>{% endfor %}</ul>
+    {% endif %}
+    <a class="btn is-accent" href="mailto:{{ team.join.email | encode_email }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i>Email us</a>
+  </div>
+</section>

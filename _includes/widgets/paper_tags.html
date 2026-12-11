@@ -1,0 +1,15 @@
+{%- comment -%}
+  Renders a paper's tags as links to the filtered Research page.
+  Tags are listed in the order defined in _data/research_tags.yml.
+  Params: tags (array of tag ids), class (optional extra class).
+{%- endcomment -%}
+{%- assign paper_tags = include.tags -%}
+{%- if paper_tags and paper_tags.size > 0 -%}
+<ul class="pill-list{% if include.class %} {{ include.class }}{% endif %}" aria-label="Tags">
+  {%- for tag in site.data.research_tags.tags -%}
+    {%- if paper_tags contains tag.id -%}
+    <li><a class="pill" href="{{ '/research' | relative_url }}?tag={{ tag.id }}" data-tag-link="{{ tag.id }}">{{ tag.label }}</a></li>
+    {%- endif -%}
+  {%- endfor -%}
+</ul>
+{%- endif -%}

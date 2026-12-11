@@ -1,0 +1,27 @@
+{% assign items = include.items %}
+<section class="page-section" id="featured" aria-labelledby="featured-label">
+  <div class="section-label">
+    <h2 id="featured-label">Featured</h2>
+    <p><a href="{{ '/research' | relative_url }}">All research<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></p>
+  </div>
+
+  <ul class="section-body tile-grid">
+    {% for item in items limit:3 %}
+    <li>
+      <div class="tile">
+        {% if item.cover %}
+        <span class="tile-media"><img src="{{ item.cover | relative_url }}" alt="" loading="lazy"></span>
+        {% else %}
+        <span class="tile-media is-placeholder">{% include widgets/placeholder_art.html item=item %}</span>
+        {% endif %}
+        <span class="tile-body">
+          <span class="eyebrow">{{ item.featured_label | default: 'Research' }}</span>
+          <span class="tile-title">{{ item.title }}</span>
+          {% if item.featured_description %}<span class="tile-text">{{ item.featured_description }}</span>{% endif %}
+          <span class="tile-foot">{% if item.working_paper %}{{ item.pub }}{% else %}<i>{{ item.pub | remove: ',' }}</i> · {{ item.pub_date }}{% endif %}</span>
+        </span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>

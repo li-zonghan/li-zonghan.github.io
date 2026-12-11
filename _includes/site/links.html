@@ -1,0 +1,6 @@
+{%- comment -%} Contact and profile links. Param: class (optional). {%- endcomment -%}
+{%- assign p = site.data.profile -%}
+<a class="{{ include.class }}" href="mailto:{{ p.email | encode_email }}" aria-label="Email" title="Email"><i class="fa-solid fa-envelope" aria-hidden="true"></i>{% if include.labels %}<span>Email</span>{% endif %}</a>
+{% if p.gscholar %}<a class="{{ include.class }}" target="_blank" rel="noopener" href="https://scholar.google.com/citations?user={{ p.gscholar }}" aria-label="Google Scholar" title="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i>{% if include.labels %}<span>Scholar</span>{% endif %}</a>{% endif %}
+{% if p.linkedin %}<a class="{{ include.class }}" target="_blank" rel="noopener" href="https://www.linkedin.com/in/{{ p.linkedin }}" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>{% if include.labels %}<span>LinkedIn</span>{% endif %}</a>{% endif %}
+{% if p.orcid %}<a class="{{ include.class }}" target="_blank" rel="noopener" href="https://orcid.org/{{ p.orcid }}" aria-label="ORCID" title="ORCID"><i class="fa-brands fa-orcid" aria-hidden="true"></i>{% if include.labels %}<span>ORCID</span>{% endif %}</a>{% endif %}

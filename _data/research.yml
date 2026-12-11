@@ -1,0 +1,13 @@
+# Research directions shown as cards at the top of the Research page.
+# Clicking a card filters the list to papers whose front matter lists that id
+# under `directions:`, e.g. `directions: [dir-simulation]`. A paper may list several, or none.
+interests:
+  - id: dir-simulation
+    title: Simulating human behavior with LLMs
+    description: Simulating people's existing preferences and behaviors with LLMs, and inferring how both change under external stimuli such as interventions, persuasion, and policies.
+  - id: dir-intervention
+    title: LLM-based persuasion and interventions
+    description: Designing LLM-based personalized persuasion and behavioral interventions to understand how adaptive systems shape human attitudes and behavior.
+  - id: dir-causal-ml
+    title: Causal inference and impact assessment
+    description: Applying causal inference and machine learning to quantify the heterogeneous impacts of emerging technical systems and public policies.

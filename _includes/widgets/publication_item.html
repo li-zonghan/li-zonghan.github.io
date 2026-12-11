@@ -1,0 +1,39 @@
+{%- assign item = include.item -%}
+{%- if item.pub_date and item.pub_date != "" -%}
+  {%- assign item_year = item.pub_date -%}
+{%- else -%}
+  {%- assign item_year = item.date | date: "%Y" -%}
+{%- endif -%}
+{%- assign item_venue = item.pub | strip -%}
+{%- assign item_venue_last = item_venue | slice: -1, 1 -%}
+{%- if item_venue_last == "," -%}
+  {%- assign item_venue_length = item_venue | size | minus: 1 -%}
+  {%- assign item_venue = item_venue | slice: 0, item_venue_length -%}
+{%- endif -%}
+<article class="entry">
+  <div class="entry-media{% unless item.cover %} is-placeholder{% endunless %}" aria-hidden="true">
+    {%- if item.cover -%}
+    <img src="{{ item.cover | relative_url }}" alt="" loading="lazy">
+    {%- else -%}
+    {% include widgets/placeholder_art.html item=item %}
+    {%- endif -%}
+  </div>
+  <div class="entry-body">
+    <p class="entry-meta">
+      <strong>{{ item_year }}</strong>
+      {% if item_venue != "" %}<span>{% if item.working_paper %}{{ item_venue }}{% else %}<i>{{ item_venue }}</i>{% endif %}</span>{% endif %}
+      {% if item.semantic_scholar_id %}<span data-semantic-scholar-id="{{ item.semantic_scholar_id }}"></span>{% endif %}
+    </p>
+    <h3 class="entry-title">{{ item.title }}</h3>
+    <p class="entry-authors">{% include widgets/author_list.html authors=item.authors %}</p>
+    {% include widgets/paper_tags.html tags=item.tags %}
+    {% if item.links %}
+    <p class="entry-links">
+      {% for link in item.links %}
+      {%- if link[1].url -%}{%- assign link_url = link[1].url -%}{%- else -%}{%- assign link_url = link[1] -%}{%- endif -%}
+      <a href="{{ link_url }}" target="_blank" rel="noopener">{{ link[0] }}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      {% endfor %}
+    </p>
+    {% endif %}
+  </div>
+</article>

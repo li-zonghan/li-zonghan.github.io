@@ -1,0 +1,27 @@
+# Build output and caches
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+vendor/
+.bundle/
+
+# Local tooling and OS files
+.claude/
+.DS_Store
+.Rhistory
+
+# Kept on this computer only, not published
+assets/images/photos/portrait-old.jpg
+_data/resume.yml
+publications.html
+showcase.html
+index_layout2.html
+_showcase/
+
+# Unpublished work (hidden on the site)
+_publications/aiLiteratureReview26.md
+_publications/bertopicR26.md
+_publications/beyondPersona26.md
+_publications/conformalPrediction26.md
+_publications/treatmentElicitation26.md

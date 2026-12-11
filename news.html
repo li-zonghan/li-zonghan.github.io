@@ -1,0 +1,87 @@
+---
+layout: site
+title: News
+navbar_title: News
+permalink: /news/
+---
+
+{% assign all_news = site.news | sort: "date" | reverse %}
+{% assign news_by_year = all_news | group_by_exp: "item", "item.date | date: '%Y'" %}
+
+<header class="page-head">
+  <h1 class="page-title">News<span aria-hidden="true">.</span></h1>
+</header>
+
+<div class="news-layout">
+  <div>
+    {% for year in news_by_year %}
+    <section class="year-block" id="news-{{ year.name }}" aria-labelledby="news-{{ year.name }}-label">
+      <div class="year-head">
+        <h2 id="news-{{ year.name }}-label">{{ year.name }}</h2>
+        <span class="sec-count">{{ year.items.size }} {% if year.items.size == 1 %}update{% else %}updates{% endif %}</span>
+      </div>
+
+      <ol class="timeline">
+        {% for item in year.items %}
+        {% assign type = site.data.news_types[item.type] %}
+        {% assign detail = item.content | strip %}
+        <li class="tl-item{% if item.highlight %} is-highlight{% endif %}">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-body">
+            <p class="tl-meta">
+              {% if type %}<span class="tl-type"><i class="fa-solid {{ type.icon }}" aria-hidden="true"></i>{{ type.label }}</span>{% endif %}
+              <time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: "%b %-d" }}</time>
+            </p>
+            <h3 class="tl-title">{{ item.title }}</h3>
+            {% if detail != "" %}<div class="tl-text">{{ detail }}</div>{% endif %}
+
+            {% if item.papers %}
+            <ul class="ref-list">
+              {% for ref in item.papers %}
+                {% if ref.id %}{% assign paper_id = ref.id %}{% assign paper_note = ref.note %}{% else %}{% assign paper_id = ref %}{% assign paper_note = nil %}{% endif %}
+                {% assign paper = site.publications | where: "slug", paper_id | first %}
+                {% if paper %}
+                {% assign paper_venue = paper.pub | strip | append: "@@" | remove: ",@@" | remove: "@@" %}
+                <li class="ref">
+                  <span class="figure{% unless paper.cover %} is-placeholder{% endunless %}" aria-hidden="true">
+                    {%- if paper.cover -%}<img src="{{ paper.cover | relative_url }}" alt="" loading="lazy">{%- else -%}{% include widgets/placeholder_art.html item=paper %}{%- endif -%}
+                  </span>
+                  <span>
+                    <span class="ref-title">{{ paper.title }}</span>
+                    <span class="ref-note">{% if paper_venue != "" %}<i>{{ paper_venue }}</i>{% endif %}{% if paper_note %}{% if paper_venue != "" %}<span aria-hidden="true"> · </span>{% endif %}{{ paper_note }}{% endif %}</span>
+                  </span>
+                </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="news-aside" aria-label="Browse news">
+    <div class="card aside-card">
+      <h2>By year</h2>
+      <ul class="aside-list">
+        {% for year in news_by_year %}
+        <li><a href="#news-{{ year.name }}"><span>{{ year.name }}</span><span class="n">{{ year.items.size }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card aside-card">
+      <h2>By type</h2>
+      <ul class="aside-list">
+        {% for entry in site.data.news_types %}
+        {% assign of_type = all_news | where: "type", entry[0] %}
+        {% if of_type.size > 0 %}
+        <li><span class="row"><span><i class="fa-solid {{ entry[1].icon }}" aria-hidden="true"></i>{{ entry[1].label }}</span><span class="n">{{ of_type.size }}</span></span></li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+</div>

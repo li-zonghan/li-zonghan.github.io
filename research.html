@@ -1,0 +1,87 @@
+---
+layout: site
+title: Research
+navbar_title: Research
+---
+
+{% assign published_pubs = site.publications | where_exp: "item", "item.hidden != true" | where_exp: "item", "item.working_paper != true" | sort: "date" | reverse %}
+{% assign working_papers = site.publications | where_exp: "item", "item.hidden != true" | where: "working_paper", true | sort: "date" | reverse %}
+{% assign editorial = site.data.editorial.ad_hoc_reviewer %}
+
+<header class="page-head">
+  <h1 class="page-title">Research<span aria-hidden="true">.</span></h1>
+</header>
+
+<section id="research-interests" aria-label="Research directions">
+  <ul class="interest-grid">
+    {% for interest in site.data.research.interests %}
+    <li>
+      <a class="card interest" href="{{ '/research' | relative_url }}?tag={{ interest.id }}" data-tag-set="{{ interest.id }}">
+        <span class="art" aria-hidden="true">{% include widgets/placeholder_art.html label=interest.title %}</span>
+        <span class="interest-body">
+          <span class="interest-num">{{ forloop.index | prepend: "0" }}</span>
+          <span class="interest-title">{{ interest.title }}</span>
+          <span class="interest-text">{{ interest.description }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="filter-bar" id="browse-research" hidden>
+  <p class="rf-result" id="research-result-count" role="status" aria-live="polite" aria-atomic="true"></p>
+  <button type="button" class="rf-clear" id="research-reset" hidden>Show all papers</button>
+  <p class="rf-empty" id="research-empty" hidden>No papers match.</p>
+</div>
+
+{% assign paper_groups = "manuscripts,published" | split: "," %}
+{% for group in paper_groups %}
+  {% if group == "manuscripts" %}
+    {% assign group_items = working_papers %}{% assign group_id = "preprints" %}{% assign group_title = "Manuscripts and preprints" %}
+  {% else %}
+    {% assign group_items = published_pubs %}{% assign group_id = "publications" %}{% assign group_title = "Publications" %}
+  {% endif %}
+  {% if group_items.size > 0 %}
+<section class="sec" id="{{ group_id }}" data-research-section="{{ group }}" aria-labelledby="{{ group_id }}-label">
+  <div class="sec-head">
+    <h2 id="{{ group_id }}-label">{{ group_title }}</h2>
+  </div>
+  <div class="paper-list">
+    {% for item in group_items %}
+    <div data-research-paper data-tags="{{ item.tags | join: ' ' }}{% if item.directions %} {{ item.directions | join: ' ' }}{% endif %}">
+      {% include site/paper.html item=item %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+  {% endif %}
+{% endfor %}
+
+<div class="split sec">
+  <section class="sec" id="editorial-roles" aria-labelledby="editorial-roles-label">
+    <div class="sec-head">
+      <h2 id="editorial-roles-label">Editorial roles</h2>
+      <span class="sec-count">{{ editorial.title }} · {{ editorial.journals.size }} journals</span>
+    </div>
+    <ul class="chip-cloud">
+      {% for journal in editorial.journals %}<li>{{ journal }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="sec" id="funding" aria-labelledby="funding-label">
+    <div class="sec-head">
+      <h2 id="funding-label">Funding</h2>
+      <span class="sec-count">My work has been funded by</span>
+    </div>
+    <ul class="funder-list">
+      {% for agency in site.data.funding.agencies %}
+      <li class="card funder">
+        <span class="funder-logo">{% if agency.logo and agency.logo != "" %}<img src="{{ agency.logo | relative_url }}" alt="" loading="lazy">{% else %}<i class="fa-solid fa-building-columns" aria-hidden="true"></i>{% endif %}</span>
+        <span class="funder-name">{{ agency.name }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<script defer src="{{ '/assets/js/research.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

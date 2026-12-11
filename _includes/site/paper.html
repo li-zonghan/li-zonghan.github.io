@@ -1,0 +1,28 @@
+{%- assign item = include.item -%}
+{%- if item.pub_date and item.pub_date != "" -%}{%- assign item_year = item.pub_date -%}{%- else -%}{%- assign item_year = item.date | date: "%Y" -%}{%- endif -%}
+{%- assign item_venue = item.pub | strip -%}
+{%- assign item_venue_last = item_venue | slice: -1, 1 -%}
+{%- if item_venue_last == "," -%}{%- assign n = item_venue | size | minus: 1 -%}{%- assign item_venue = item_venue | slice: 0, n -%}{%- endif -%}
+<article class="card paper">
+  <div class="figure{% unless item.cover %} is-placeholder{% endunless %}" aria-hidden="true">
+    {%- if item.cover -%}<img src="{{ item.cover | relative_url }}" alt="" loading="lazy">{%- else -%}{% include widgets/placeholder_art.html item=item %}{%- endif -%}
+  </div>
+  <div class="paper-body">
+    <p class="paper-meta">
+      <span class="year">{{ item_year }}</span>
+      {% if item_venue != "" %}<span class="venue{% unless item.working_paper %} is-published{% endunless %}">{{ item_venue }}</span>{% endif %}
+      {% if item.featured %}<span class="badge">Featured</span>{% endif %}
+      {% if item.semantic_scholar_id %}<span data-semantic-scholar-id="{{ item.semantic_scholar_id }}"></span>{% endif %}
+    </p>
+    <h3 class="paper-title">{{ item.title }}</h3>
+    <p class="paper-authors">{% include widgets/author_list.html authors=item.authors %}</p>
+    {% if item.links %}
+    <p class="paper-foot paper-links">
+      {% for link in item.links %}
+      {%- if link[1].url -%}{%- assign link_url = link[1].url -%}{%- else -%}{%- assign link_url = link[1] -%}{%- endif -%}
+      <a class="text-link" href="{{ link_url }}" target="_blank" rel="noopener">{{ link[0] }}<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+      {% endfor %}
+    </p>
+    {% endif %}
+  </div>
+</article>

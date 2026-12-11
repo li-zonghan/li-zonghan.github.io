@@ -1,0 +1,11 @@
+<footer class="foot">
+    <div class="wrap foot-inner">
+        <div class="foot-left">
+            <a class="brand" href="{{ '/' | relative_url }}">{{ site.data.profile.primary_name }}<span aria-hidden="true">.</span></a>
+            <p>{{ site.data.display.footer_text }} · Last updated {{ "now" | date: "%b %Y" }}</p>
+        </div>
+        <div class="foot-links">
+            {% include site/links.html class="icon-btn" %}
+        </div>
+    </div>
+</footer>

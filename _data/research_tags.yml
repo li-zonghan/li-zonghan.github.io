@@ -1,0 +1,36 @@
+# Tags used to filter the Research page and shown on each paper's page.
+# Each paper lists tag ids in its front matter, e.g. `tags: [causal-inference, llm-evaluation]`.
+# `group` decides which row a tag appears in on the Research page.
+
+groups:
+  - id: method
+    label: Method
+  - id: topic
+    label: Topic
+
+tags:
+  - id: causal-inference
+    label: Causal inference
+    group: method
+  - id: llm-evaluation
+    label: LLM evaluation
+    group: method
+  - id: machine-learning
+    label: Machine learning
+    group: method
+  - id: methods-tools
+    label: Methods & tools
+    group: method
+
+  - id: llms
+    label: Large language models
+    group: topic
+  - id: human-behavior
+    label: Human behavior
+    group: topic
+  - id: policy-evaluation
+    label: Policy evaluation
+    group: topic
+  - id: environment-energy
+    label: Environment & energy
+    group: topic

@@ -1,0 +1,11 @@
+{%- comment -%}
+  Generated bubble image for papers or courses without a picture.
+  The pattern is derived from the item, so each one always looks the same.
+  Params: item (a publication) or label (any short text, e.g. a course code).
+{%- endcomment -%}
+{%- if include.item -%}
+  {%- assign art_seed = include.item.id -%}
+{%- else -%}
+  {%- assign art_seed = include.label | default: "research" -%}
+{%- endif -%}
+<svg class="bubble-visual-hash" data-bubble-visual-hash="{{ art_seed }}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>

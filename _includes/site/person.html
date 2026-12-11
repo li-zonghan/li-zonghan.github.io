@@ -1,0 +1,34 @@
+{%- assign member = include.member -%}
+{%- assign member_slug = member.slug | default: member.name | slugify -%}
+{%- assign member_short_bio = member.short_bio | default: member.bio -%}
+{%- assign member_short_bio_parts = member_short_bio | split: '<br>' -%}
+<li class="card person" id="member-{{ member_slug }}">
+  <span class="person-photo">
+    {% if member.photo and member.photo != "" %}
+    <img src="{{ member.photo | relative_url }}" alt="{{ member.name }}"{% if member.photo_position %} style="object-position: {{ member.photo_position }};"{% endif %} loading="lazy">
+    {% else %}
+    <span class="person-initial" role="img" aria-label="Portrait placeholder for {{ member.name }}">{{ member.initials | default: member.name | slice: 0, 1 }}</span>
+    {% endif %}
+  </span>
+  <div class="person-body">
+    <h3 class="person-name">{{ member.name }}</h3>
+    {% if member_short_bio and member_short_bio != "" %}
+    <p class="person-role">{{ member_short_bio_parts[0] }}</p>
+    {% if member_short_bio_parts.size > 1 %}<p class="person-detail">{{ member_short_bio_parts[1] | strip }}</p>{% endif %}
+    {% endif %}
+    {% if site.data.display.team.show_project and member.project and member.project != "" %}<p class="person-detail">{{ member.project }}</p>{% endif %}
+    {% assign member_keywords = member.personal_keywords | default: member.interests %}
+    {% assign member_linkedin = member.links.linkedin | default: member.links.Linkedin %}
+    <div class="person-foot">
+      {% if site.data.display.team.show_keywords and member_keywords and member_keywords.size > 0 %}
+      <ul class="pill-list">{% for tag in member_keywords %}<li><span class="pill">{{ tag }}</span></li>{% endfor %}</ul>
+      {% endif %}
+      <span class="person-links">
+        {% if member.links.github and member.links.github != "" %}<a class="icon-btn" href="{{ member.links.github }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>{% endif %}
+        {% if member.links.scholar and member.links.scholar != "" %}<a class="icon-btn" href="{{ member.links.scholar }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i></a>{% endif %}
+        {% if member_linkedin and member_linkedin != "" %}<a class="icon-btn" href="{{ member_linkedin }}" target="_blank" rel="noopener" aria-label="{{ member.name }} on LinkedIn"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></a>{% endif %}
+        {% if member.links.website and member.links.website != "" %}<a class="icon-btn" href="{{ member.links.website }}" target="_blank" rel="noopener" aria-label="{{ member.name }}'s website"><i class="fas fa-globe" aria-hidden="true"></i></a>{% endif %}
+      </span>
+    </div>
+  </div>
+</li>
